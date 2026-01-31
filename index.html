@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eros Djarot: Midnight Jazz Noir Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #450a0a 0%, #2a0a0a 40%, #000000 100%);
+            color: #9ca3af;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.1);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(251, 191, 36, 0.4);
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.15);
+        }
+
+        /* START OVERLAY STYLES */
+        #start-overlay {
+            position: fixed; inset: 0; background: #050505; z-index: 20000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #start-overlay.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+
+        .enter-btn {
+            margin-top: 2rem; padding: 1rem 3rem;
+            border: 1px solid #fbbf24; color: #fbbf24;
+            font-family: 'Inter', monospace; letter-spacing: 2px;
+            background: transparent; cursor: pointer; transition: all 0.3s;
+            text-transform: uppercase; font-weight: bold;
+        }
+        .enter-btn:hover {
+            background: #fbbf24; color: #000; 
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.5);
+        }
+
+        .highlight-active {
+            animation: pulse-highlight 2s ease-in-out;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            border-radius: 8px;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+        }
+
+        @keyframes pulse-highlight {
+            0% { background-color: rgba(251, 191, 36, 0); }
+            50% { background-color: rgba(251, 191, 36, 0.2); }
+            100% { background-color: rgba(251, 191, 36, 0); }
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+        }
+
+        .chart-container-compact {
+            height: 250px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+            .chart-container-compact {
+                height: 300px;
+            }
+        }
+
+        /* VINYL RECORD STYLING (250px) */
+        .vinyl-record {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: repeating-radial-gradient(
+              #111 0, 
+              #111 2px, 
+              #222 3px, 
+              #222 4px
+            );
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            animation: spin 10s linear infinite;
+            transition: transform 0.5s ease;
+        }
+
+        .vinyl-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 88px;
+            height: 88px;
+            background: #b91c1c;
+            border-radius: 50%;
+            border: 2px solid #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .vinyl-text-content {
+            font-size: 12px; 
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: 0.05em;
+            color: #fef3c7; 
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .vinyl-active {
+            animation: spin 2s linear infinite !important;
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.6);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, #fbbf24, transparent);
+            transform: translateX(-50%);
+        }
+
+        html {
+            scroll-padding-top: 100px;
+        }
+
+        /* Nav Link */
+        .nav-link {
+            position: relative;
+            font-size: 1.25rem; 
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #9ca3af;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #fbbf24;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #fbbf24;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .fade-text {
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        .citation-link {
+            font-size: 0.75rem;
+            color: #fbbf24;
+            text-decoration: none;
+            margin-left: 4px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        
+        .citation-link:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        /* Music Control Button */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #fbbf24;
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .music-control.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+            background: #450a0a;
+        }
+
+        .music-bars {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 20px;
+        }
+
+        .bar {
+            width: 3px;
+            background-color: #fbbf24;
+            animation: equalize 1s infinite;
+        }
+
+        .bar:nth-child(1) { animation-delay: 0.1s; height: 10px; }
+        .bar:nth-child(2) { animation-delay: 0.3s; height: 15px; }
+        .bar:nth-child(3) { animation-delay: 0.5s; height: 12px; }
+        .bar:nth-child(4) { animation-delay: 0.2s; height: 18px; }
+
+        .paused .bar {
+            animation: none;
+            height: 5px !important;
+        }
+
+        @keyframes equalize {
+            0% { height: 5px; }
+            50% { height: 20px; }
+            100% { height: 5px; }
+        }
+
+        /* Song List Table Styling */
+        .song-table-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .song-table th {
+            position: sticky;
+            top: 0;
+            background-color: rgba(69, 10, 10, 0.95);
+            z-index: 10;
+        }
+        .song-row:hover {
+            background-color: rgba(251, 191, 36, 0.05);
+        }
+        .song-table-container::-webkit-scrollbar { width: 6px; }
+        .song-table-container::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 3px; }
+        .song-table-container::-webkit-scrollbar-track { background: #1a0505; }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f0f; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #450a0a; 
+            border: 1px solid #fbbf24;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-red-900 selection:text-white">
+
+    <!-- INFO MODAL (SHARED) -->
+    <div id="info-modal" class="fixed inset-0 bg-black/95 z-[10000] flex justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-md">
+        <div class="bg-gray-900 border border-amber-500/50 p-8 max-w-xl w-[90%] transform translate-y-4 transition-transform duration-300 shadow-[0_0_50px_rgba(251,191,36,0.15)] relative rounded-lg">
+            <button class="absolute top-4 right-4 text-slate-500 hover:text-amber-400 transition-colors font-bold text-xl" onclick="closeModal()">✕</button>
+            <div id="modal-content-container">
+                <!-- Content injected here via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- START OVERLAY -->
+    <div id="start-overlay">
+        <div class="text-center p-6 flex flex-col items-center">
+            <!-- VINYL UPSCALED to Match Main Content (250px) -->
+            <div class="vinyl-record mb-8 animate-pulse shadow-[0_0_50px_rgba(220,38,38,0.5)] border border-amber-500/50">
+                <div class="vinyl-inner">
+                    <div class="vinyl-text-content">
+                        BADAI<br>PASTI<br>BERLALU<br>1977
+                    </div>
+                </div>
+            </div>
+
+            <h1 class="serif-font text-4xl md:text-6xl text-white mb-4 tracking-widest mt-4">EROS DJAROT</h1>
+            <p class="text-amber-400 text-xl tracking-[0.3em] uppercase font-bold">THE MAESTRO RETURNS</p>
+            
+            <button id="btn-enter-site" class="enter-btn mt-8">
+                Simply-Bio
+            </button>
+            
+            <p class="mt-6 text-[10px] text-gray-500 tracking-widest uppercase">Klik untuk mengaktifkan pengalaman audio</p>
+        </div>
+    </div>
+
+    <!-- AUDIO ELEMENT -->
+    <audio id="bg-music" loop>
+        <source src="https://audio.jukehost.co.uk/83mklkOXdxCuJLYUfioKAieRDH8n4iXD">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- MUSIC CONTROL BUTTON -->
+    <button id="music-btn" class="music-control paused" title="Play/Pause Music">
+        <div class="music-bars">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+    </button>
+
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b-0 border-b-amber-500/20">
+        <div class="container mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 md:gap-0">
+            <div class="text-2xl font-bold text-amber-400 tracking-widest serif-font neon-text-gold">
+                <a href="#">EROS DJAROT</a>
+            </div>
+            
+            <div class="flex flex-wrap justify-center items-center gap-6">
+                <a href="#who" class="nav-link">Who</a>
+                <a href="#what" class="nav-link">What</a>
+                <a href="#when" class="nav-link">When</a>
+                <a href="#why" class="nav-link">Why</a>
+                <a href="#how" class="nav-link">How</a>
+                <a href="#where" class="nav-link">Where</a>
+                <a href="#lagu" class="nav-link text-amber-200">Lagu</a>
+                <a href="#jjf2026" class="px-4 py-2 bg-red-900/40 border border-red-500 text-white text-sm font-bold uppercase tracking-widest rounded hover:bg-red-800 transition-colors shadow-[0_0_10px_rgba(220,38,38,0.3)]">JJF2026</a>
+            </div>
+        </div>
+    </nav>
+
+    <header id="who" class="relative pt-40 pb-20 px-6 container mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6 order-2 md:order-1">
+                <button id="maestro-btn" onclick="togglePhilosophy()" class="inline-block px-4 py-1 border border-red-800 bg-red-950/30 text-red-400 text-xs tracking-[0.3em] uppercase rounded-full hover:bg-red-900/50 hover:text-white transition-all cursor-pointer focus:outline-none">
+                    The Maestro Returns
+                </button>
+                
+                <h1 class="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-600 leading-tight">
+                    Beyond the Horizon<br><span class="text-white italic font-light text-4xl md:text-5xl">of Sound & Cinema</span>
+                </h1>
+                
+                <div class="min-h-[140px] border-l-2 border-amber-500/50 pl-6 flex items-center">
+                    <p id="hero-text" class="text-lg text-slate-400 leading-relaxed max-w-lg fade-text">
+                        Menelusuri jejak estetik Eros Djarot: Dari gemuruh "Badai Pasti Berlalu" hingga visi futuristik di panggung Java Jazz Festival 2026.
+                    </p>
+                </div>
+
+                <a href="#what" onclick="activateExploration()" class="inline-block mt-8 px-8 py-3 bg-red-900/20 hover:bg-red-900/40 text-amber-400 border border-amber-500/30 rounded transition-all duration-300 neon-border-red uppercase tracking-widest text-sm font-semibold text-center cursor-pointer no-underline">
+                    Latar belakang
+                </a>
+            </div>
+            
+            <div class="flex justify-center items-center relative order-1 md:order-2">
+                <div class="absolute w-80 h-80 bg-red-600/10 rounded-full blur-3xl hover:bg-red-600/20 transition-all duration-500"></div>
+                <div id="vinyl-disc" onclick="toggleVinylStory()" class="vinyl-record cursor-pointer hover:scale-105" title="Klik untuk memutar narasi">
+                    <div class="vinyl-inner">
+                        <div class="vinyl-text-content">
+                            BADAI<br>PASTI<br>BERLALU<br>1977
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 space-y-24 pb-20">
+
+        <!-- WHEN SECTION (NOW INTERACTIVE) -->
+        <section id="when" class="relative scroll-mt-28">
+            <h2 class="text-center text-4xl text-amber-400 mb-16 serif-font neon-text-gold">When: Kronologi Sang Legenda</h2>
+            
+            <div class="relative py-10">
+                <div class="timeline-line hidden md:block"></div>
+                
+                <!-- CARD 1: MUSIC -->
+                <div class="flex flex-col md:flex-row items-center justify-between mb-16 relative z-10">
+                    <div class="w-full md:w-5/12 text-right pr-0 md:pr-8 mb-6 md:mb-0 order-1">
+                        <div class="glass-panel p-6 rounded-lg border-r-4 border-r-amber-500 timeline-card" onclick="showTimelineDetails('music')">
+                            <h3 class="text-2xl text-white mb-2">Awal Mula & Musik</h3>
+                            <p class="text-sm leading-relaxed">
+                                Mendirikan Barong's Band. Puncaknya adalah 1977, merilis <strong>"Badai Pasti Berlalu"</strong>, album yang mengubah lanskap pop Indonesia dengan aransemen orkestral yang rumit namun puitis.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 bg-black border-2 border-amber-400 rounded-full flex items-center justify-center text-xl z-20 shadow-[0_0_15px_rgba(251,191,36,0.5)] order-2 md:absolute md:left-1/2 md:-translate-x-1/2">
+                        🎵
+                    </div>
+                    <div class="w-full md:w-5/12 pl-0 md:pl-8 order-3">
+                        <span class="text-4xl font-bold text-amber-400 opacity-90 serif-font">1970-1977</span>
+                    </div>
+                </div>
+
+                <!-- CARD 2: CINEMA -->
+                <div class="flex flex-col md:flex-row items-center justify-between mb-16 relative z-10">
+                    <div class="w-full md:w-5/12 text-right pr-0 md:pr-8 mb-6 md:mb-0 order-1 md:order-3">
+                        <div class="glass-panel p-6 rounded-lg border-l-4 md:border-l-0 md:border-r-0 border-l-amber-500 md:border-l-amber-500 text-left timeline-card" onclick="showTimelineDetails('cinema')">
+                            <h3 class="text-2xl text-white mb-2">Sinema & Visi</h3>
+                            <p class="text-sm leading-relaxed">
+                                Beralih ke kursi sutradara. Mahakarya <strong>"Tjoet Nja' Dhien" (1988)</strong> memenangkan Piala Citra dan menjadi film Indonesia pertama di Cannes.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 bg-black border-2 border-red-500 rounded-full flex items-center justify-center text-xl z-20 shadow-[0_0_15px_rgba(220,38,38,0.5)] order-2 md:absolute md:left-1/2 md:-translate-x-1/2">
+                        🎬
+                    </div>
+                    <div class="w-full md:w-5/12 pl-0 md:pl-8 order-3 md:order-1 md:text-right md:pr-8 md:pl-0">
+                        <span class="text-4xl font-bold text-amber-400 opacity-90 serif-font">1988-1990</span>
+                    </div>
+                </div>
+
+                <!-- CARD 3: POLITICS -->
+                <div class="flex flex-col md:flex-row items-center justify-between relative z-10">
+                    <div class="w-full md:w-5/12 text-right pr-0 md:pr-8 mb-6 md:mb-0 order-1">
+                        <div class="glass-panel p-6 rounded-lg border-r-4 border-r-amber-500 timeline-card" onclick="showTimelineDetails('politics')">
+                            <h3 class="text-2xl text-white mb-2">Politik & Jurnalisme</h3>
+                            <p class="text-sm leading-relaxed">
+                                Mendirikan Tabloid DeTik yang dibredel Orde Baru, mendirikan PDI-P bersama Megawati, dan membentuk partai sendiri. Suara kritis tak pernah padam.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 bg-black border-2 border-amber-400 rounded-full flex items-center justify-center text-xl z-20 shadow-[0_0_15px_rgba(251,191,36,0.5)] order-2 md:absolute md:left-1/2 md:-translate-x-1/2">
+                        🏛️
+                    </div>
+                    <div class="w-full md:w-5/12 pl-0 md:pl-8 order-3">
+                        <span class="text-4xl font-bold text-amber-400 opacity-90 serif-font">1993-2005</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHAT & WHY Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <div id="what" class="glass-panel p-8 rounded-xl scroll-mt-28 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-end mb-6 border-b border-white/10 pb-4">
+                        <h3 class="text-2xl text-amber-400 serif-font">What: Figur Lintas Medan</h3>
+                        <span class="text-xs text-red-400 tracking-widest uppercase">Seniman & Pemikir</span>
+                    </div>
+                    
+                    <div id="exploration-content" class="transition-all duration-500">
+                        <p class="text-sm leading-relaxed text-slate-300 mb-6 font-light">
+                            <span class="text-amber-400 font-semibold">Pasca-kemerdekaan,</span> Eros Djarot hadir sebagai figur lintas medan: seniman, pemikir, aktor politik. Lahir 1950 di Rangkasbitung, hidupnya mencerminkan turbulensi Orde Lama hingga Reformasi. Jejaknya membentuk musik <span class="italic text-white">Badai Pasti Berlalu</span>, sinema <span class="italic text-white">Tjoet Nja’ Dhien</span>, serta relevansi baru di <strong class="text-red-400">Java Jazz Festival 2026</strong>, menjembatani nilai kebangsaan lintas generasi melalui jazz dan budaya populer.
+                        </p>
+                    </div>
+                    
+                </div>
+                <div class="chart-container-compact">
+                    <canvas id="careerPillarsChart"></canvas>
+                </div>
+            </div>
+
+            <div id="why" class="glass-panel p-8 rounded-xl scroll-mt-28 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-end mb-6 border-b border-white/10 pb-4">
+                        <h3 class="text-2xl text-amber-400 serif-font">Why: Resonansi Digital</h3>
+                        <span class="text-xs text-red-400 tracking-widest uppercase">Impact (Juta Streams)</span>
+                    </div>
+                    <div class="chart-container-compact">
+                        <canvas id="digitalResonanceChart"></canvas>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-between text-xs text-slate-400 pt-4 border-t border-white/5">
+                    <span>Sumber: Proyeksi Spotify & Apple Music 2026</span>
+                    <span class="text-amber-500 font-bold">Total: 45M+ Streams</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- LAGU SECTION -->
+        <section id="lagu" class="scroll-mt-28">
+            <h2 class="text-center text-3xl text-amber-400 mb-10 serif-font">Diskografi & Karya</h2>
+            <p class="text-center text-slate-400 text-xs mb-6 italic">Klik judul lagu untuk melihat detail peristiwa.</p>
+            
+            <div class="glass-panel rounded-xl overflow-hidden max-w-5xl mx-auto">
+                <div class="song-table-container">
+                    <table class="w-full text-left text-xs md:text-sm">
+                        <thead class="bg-red-950/80 text-amber-400 uppercase tracking-widest">
+                            <tr>
+                                <th class="p-4 font-bold border-b border-amber-900/50">Judul Lagu</th>
+                                <th class="p-4 font-bold border-b border-amber-900/50">Momen / Konteks</th>
+                                <th class="p-4 font-bold border-b border-amber-900/50 w-24">Tahun</th>
+                            </tr>
+                        </thead>
+                        <tbody id="song-list-body" class="text-slate-300 divide-y divide-amber-900/20">
+                            <!-- JS will populate this -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- JJF & HOW Section -->
+        <section id="jjf2026" class="relative scroll-mt-28">
+            <div class="absolute inset-0 bg-gradient-to-r from-red-900/10 to-transparent pointer-events-none"></div>
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-3xl text-white serif-font pl-4 border-l-4 border-red-600">
+                        JJF 2026 Projections 
+                        <a href="#references" class="citation-link" title="Lihat Referensi">[1]</a>
+                    </h2>
+                    <p class="pl-4 text-xs text-amber-500 uppercase tracking-widest mt-1">Special Project: 50 Tahun Badai Pasti berlalu</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="switchTab('energy')" id="btn-energy" class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-red-900/50 text-white border border-red-500/50 rounded hover:bg-red-800 transition-colors">How: Energy</button>
+                    <button onclick="switchTab('demo')" id="btn-demo" class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-black/50 text-slate-400 border border-slate-700 rounded hover:text-white transition-colors">Who: Audience</button>
+                </div>
+            </div>
+
+            <div id="how" class="scroll-mt-32"> 
+                <div id="chart-energy-container" class="glass-panel p-6 rounded-xl border-t border-t-red-500/50">
+                    <h4 class="text-xl text-amber-200 mb-2">How: Alur Emosional Konser</h4>
+                    <p class="text-sm text-slate-400 mb-6">Bagaimana dinamika intensitas lagu dibangun dari pembukaan hingga klimaks Encore.</p>
+                    <div class="chart-container w-full">
+                        <canvas id="energyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="chart-demo-container" class="glass-panel p-6 rounded-xl border-t border-t-amber-500/50 hidden">
+                <h4 class="text-xl text-amber-200 mb-2">Who: Segmentasi Penonton Hall D2</h4>
+                <p class="text-sm text-slate-400 mb-6">Analisis lintas generasi penikmat karya Eros Djarot.</p>
+                <div class="chart-container w-full">
+                    <canvas id="demoChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHERE Section -->
+        <section id="where" class="pb-12 scroll-mt-28">
+            <h2 class="text-center text-3xl text-amber-400 mb-4 serif-font">
+                Where: The Midnight Lounge Stage
+                <a href="#references" class="citation-link" title="Lihat Referensi">[2]</a>
+            </h2>
+            <p class="text-center text-slate-400 text-sm max-w-2xl mx-auto mb-10 italic">
+                Panggung utama “Eros Djarot in Jazz” salah satu malam puncak Java Jazz Festival 2026 (29–31 Mei 2026), di The Midnight Lounge Stage, Java Jazz Festival 2026, NICE PIK 2 - Indonesia
+            </p>
+            
+            <div class="w-full max-w-4xl mx-auto h-[400px] glass-panel rounded-2xl relative border border-slate-700 p-8 grid grid-cols-12 grid-rows-6 gap-2">
+                <div class="col-span-12 row-span-2 bg-gradient-to-b from-black to-red-950/40 rounded-t-xl border-b-2 border-amber-500/50 flex justify-center items-end pb-4 relative shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+                    <div class="text-xs text-amber-500/50 tracking-[1em] absolute top-4">NICE PIK 2 MAIN STAGE</div>
+                    
+                    <div class="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center text-black font-bold text-xs shadow-[0_0_15px_rgba(251,191,36,0.8)] z-10 transform translate-y-1/2">EROS</div>
+                    <div class="absolute left-1/4 bottom-4 w-8 h-8 bg-slate-700 rounded-full border border-slate-500 flex items-center justify-center text-[8px] text-white">ORCH</div>
+                    <div class="absolute right-1/4 bottom-4 w-8 h-8 bg-slate-700 rounded-full border border-slate-500 flex items-center justify-center text-[8px] text-white">BRASS</div>
+                </div>
+
+                <div class="col-span-4 row-span-2 flex items-center justify-center">
+                    <div class="w-16 h-16 rounded-full border border-red-500/30 flex items-center justify-center text-[9px] text-red-400 bg-red-900/10">VIP A</div>
+                </div>
+                <div class="col-span-4 row-span-2 flex items-center justify-center border-l border-r border-white/5">
+                    <div class="w-20 h-20 rounded-full border-2 border-amber-500/20 flex items-center justify-center text-[9px] text-amber-200 bg-amber-900/10">VVIP</div>
+                </div>
+                <div class="col-span-4 row-span-2 flex items-center justify-center">
+                    <div class="w-16 h-16 rounded-full border border-red-500/30 flex items-center justify-center text-[9px] text-red-400 bg-red-900/10">VIP B</div>
+                </div>
+
+                <div class="col-span-12 row-span-2 bg-gradient-to-t from-black to-transparent rounded-b-xl flex items-center justify-center border-t border-dashed border-slate-700">
+                    <span class="text-slate-600 text-xs tracking-widest">AREA FESTIVAL (STANDING)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- REFERENCES SECTION -->
+        <section id="references" class="pb-12 border-t border-amber-900/30 pt-8 mt-12">
+            <div class="container mx-auto px-4 max-w-4xl">
+                <h4 class="text-lg text-amber-500 mb-6 serif-font tracking-wide border-b border-amber-900/50 pb-2">Referensi & Sumber Data</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs text-slate-500">
+                    <div>
+                        <h5 class="text-red-400 font-bold mb-2 uppercase tracking-widest">Biografi & Karya</h5>
+                        <ul class="space-y-2">
+                            <li class="flex gap-2">
+                                <span class="text-amber-400 font-bold">•</span>
+                                <span>Rolling Stone Indonesia. (2007). "150 Album Indonesia Terbaik Sepanjang Masa". Edisi #32.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-amber-400 font-bold">•</span>
+                                <span>Seno Gumira Ajidarma. (2018). "Sinema Indonesia dalam Bingkai Sejarah: Tjoet Nja' Dhien". Arsip Film Nasional.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-amber-400 font-bold">•</span>
+                                <span>Djarot, Eros. (2002). "Membangun Kembali Indonesia". Orasi Budaya di Taman Ismail Marzuki.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-amber-400 font-bold">•</span>
+                                <span>Denny J.A. (2014). "Tokoh Sastra dan Politik Indonesia". Jurnal Politik Kebudayaan.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="text-red-400 font-bold mb-2 uppercase tracking-widest">Proyeksi & Event 2026</h5>
+                        <ul class="space-y-2">
+                            <li class="flex gap-2">
+                                <span class="text-amber-400 font-bold">[1]</span>
+                                <span>Java Festival Production. (2026). "Official Lineup Release: Java Jazz Festival 2026". Press Release, Januari 2026.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-amber-400 font-bold">[2]</span>
+                                <span>NICE PIK 2 Management. (2025). "Venue Specification & Event Schedule 2026: The Midnight Lounge Stage". Dokumen Teknis.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-amber-400 font-bold">•</span>
+                                <span>Spotify for Artists. (2025). "Yearly Streaming Trends: Indonesian Legendary Pop". Data Analitik Internal.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-amber-400 font-bold">•</span>
+                                <span>Kementerian Pariwisata dan Ekonomi Kreatif. (2026). "Laporan Dampak Ekonomi Festival Musik Internasional di Indonesia".</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-black py-8 border-t border-amber-900/30">
+        <div class="container mx-auto text-center">
+            <p class="text-amber-700 text-sm serif-font italic">"Badai Pasti Berlalu, namun Legenda Abadi."</p>
+            <p class="text-slate-500 text-[10px] mt-4 tracking-widest uppercase">- Idea by Hendy Hertiasa 2026 -</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA DICTIONARY FOR TIMELINE ---
+        const timelineData = {
+            music: {
+                title: "AWAL MULA & MUSIK",
+                content: `
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-amber-500 pl-4">
+                            <h4 class="text-white font-bold text-lg mb-1">Teknik vs Seni</h4>
+                            <p class="text-slate-400 text-sm">Kembali dari Jerman dengan latar belakang Teknik Industri, namun jiwa seninya lebih dominan. Mendirikan Barong's Band yang menjadi wadah eksperimen musikalnya.</p>
+                        </div>
+                        <div class="border-l-2 border-red-500 pl-4">
+                            <h4 class="text-white font-bold text-lg mb-1">Magnum Opus 1977</h4>
+                            <p class="text-slate-400 text-sm">Album <em>Badai Pasti Berlalu</em> dirilis. Sebuah revolusi pop Indonesia yang menggabungkan orkestrasi megah Yockie Suryo Prayogo dengan lirik puitis Eros. Menampilkan Chrisye dan Berlian Hutauruk.</p>
+                        </div>
+                        <p class="text-amber-400 italic text-xs mt-2">"Teknik struktural Jerman bertemu sensibilitas melodi Nusantara."</p>
+                    </div>
+                `
+            },
+            cinema: {
+                title: "SINEMA & VISI",
+                content: `
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-amber-500 pl-4">
+                            <h4 class="text-white font-bold text-lg mb-1">Tjoet Nja' Dhien (1988)</h4>
+                            <p class="text-slate-400 text-sm">Debut penyutradaraan yang langsung menjadi legenda. Bukan sekadar biopik, melainkan kritik tajam terhadap pengkhianatan dan kolonialisme. Menampilkan Christine Hakim dalam performa terbaiknya.</p>
+                        </div>
+                        <div class="border-l-2 border-red-500 pl-4">
+                            <h4 class="text-white font-bold text-lg mb-1">Pengakuan Internasional</h4>
+                            <p class="text-slate-400 text-sm">Menjadi film Indonesia pertama yang diputar di <em>Semaine de la Critique</em>, Festival Film Cannes 1989. Di dalam negeri, memborong 8 Piala Citra FFI 1988, termasuk Film Terbaik.</p>
+                        </div>
+                        <p class="text-amber-400 italic text-xs mt-2">"Sinematografi yang melukiskan sejarah, bukan sekadar merekamnya."</p>
+                    </div>
+                `
+            },
+            politics: {
+                title: "POLITIK & JURNALISME",
+                content: `
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-amber-500 pl-4">
+                            <h4 class="text-white font-bold text-lg mb-1">Tabloid DeTik (1993)</h4>
+                            <p class="text-slate-400 text-sm">Mendirikan media yang berani mengkritik Orde Baru. Gaya jurnalisme lugas dan tajam membuatnya populer, namun berujung pada pembredelan oleh pemerintah pada tahun 1994.</p>
+                        </div>
+                        <div class="border-l-2 border-red-500 pl-4">
+                            <h4 class="text-white font-bold text-lg mb-1">Era Reformasi</h4>
+                            <p class="text-slate-400 text-sm">Tokoh kunci di balik berdirinya PDI Perjuangan dan penulis pidato politik Megawati Soekarnoputri. Konsisten menolak kompromi kekuasaan demi menjaga idealisme demokrasi.</p>
+                        </div>
+                        <p class="text-amber-400 italic text-xs mt-2">"Pena sebagai pedang, politik sebagai panggung kemanusiaan."</p>
+                    </div>
+                `
+            }
+        };
+
+        // --- SHARED MODAL FUNCTIONS ---
+        function closeModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('opacity-100', 'pointer-events-auto');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.add('translate-y-4');
+            modal.querySelector('div').classList.remove('translate-y-0');
+        }
+
+        // --- TIMELINE INTERACTIVITY FUNCTION ---
+        function showTimelineDetails(key) {
+            const data = timelineData[key];
+            const contentContainer = document.getElementById('modal-content-container');
+            
+            contentContainer.innerHTML = `
+                <h3 class="text-2xl text-amber-400 font-bold mb-2 serif-font tracking-wide">${data.title}</h3>
+                <div class="h-[1px] w-12 bg-amber-500 mb-6"></div>
+                ${data.content}
+            `;
+            
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100', 'pointer-events-auto');
+            modal.querySelector('div').classList.remove('translate-y-4');
+            modal.querySelector('div').classList.add('translate-y-0');
+        }
+
+        // --- SONG INTERACTIVITY FUNCTION (Reuse Shared Modal) ---
+        // Need song data array defined below first
+        const songs = [
+            { title: "Badai Pasti Berlalu", context: "Album & soundtrack Badai Pasti Berlalu", year: "1977" },
+            { title: "Pelangi", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Merpati Putih", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Matahari", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Serasa", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Khayalku", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Angin Malam", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Merepih Alam", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Semusim", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Baju Pengantin", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Cintaku", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "E & C & Y (instrumental)", context: "Album Badai Pasti Berlalu", year: "1977" },
+            { title: "Lenny", context: "Ciptaan (dinyanyikan Chrisye)", year: "1980-an" },
+            { title: "Resesi", context: "Album Chrisye: Resesi (Kolaborasi)", year: "1983" },
+            { title: "Malam Pertama", context: "Lagu Chrisye (Eros & Yockie)", year: "1980-an" },
+            { title: "Serasa (Chrisye)", context: "Versi dinyanyikan Chrisye", year: "1980-an" },
+            { title: "Jakarta", context: "OST Kawin Lari – Barong’s Band", year: "1980-an" },
+            { title: "Tuhan Ampuni Dosa Kami", context: "Dinyanyikan Iwan Fals", year: "-" },
+            { title: "Selamat Jalan Kekasih", context: "Dinyanyikan Rita Effendy", year: "-" },
+            { title: "Rindu", context: "Dinyanyikan Frida Lucyana", year: "-" },
+            { title: "Hatimu & Hatiku", context: "Album Sendiri", year: "1984" },
+            { title: "Windy", context: "Album Sendiri", year: "1984" },
+            { title: "Dekadensi", context: "Album Sendiri", year: "1984" },
+            { title: "Malu", context: "Album Sendiri", year: "1984" },
+            { title: "Wanita", context: "Album Sendiri", year: "1984" },
+            { title: "Cemburu", context: "Album Sendiri", year: "1984" },
+            { title: "Aku dan Dia", context: "Album Sendiri", year: "1984" },
+            { title: "Kisah Insani", context: "Album Sendiri (co-writer)", year: "1984" },
+            { title: "Selamat Tinggal", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Kerabat Muda", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Manusia", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Sipenmaru", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Makhluk Angkasa", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Mimpi", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Cerita di Malam Hari", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Andai Bulan", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Salam Hangat", context: "Album Manusia-Manusia", year: "1980-an" },
+            { title: "Indonesiaku", context: "Single (Fryda Lucyana cs)", year: "2024" },
+            { title: "My Valentine", context: "Lagu cinta ciptaan Eros", year: "-" }
+        ];
+
+        function showSongDetails(index) {
+            const song = songs[index];
+            const contentContainer = document.getElementById('modal-content-container');
+            
+            contentContainer.innerHTML = `
+                <h3 class="text-2xl text-amber-400 font-bold mb-2 serif-font tracking-wide">${song.title.toUpperCase()}</h3>
+                <div class="h-[1px] w-12 bg-amber-500 mb-6"></div>
+                <div class="border-l-2 border-amber-500 pl-4 mb-4">
+                    <p class="text-xl text-white font-serif italic">"${song.context}"</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <div>
+                        <span class="text-[10px] text-slate-500 uppercase tracking-widest block mb-1">Tahun Rilis</span>
+                        <span class="text-amber-400 font-mono text-lg">${song.year}</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-500 uppercase tracking-widest block mb-1">Kategori</span>
+                        <span class="text-slate-300">Diskografi & Karya</span>
+                    </div>
+                </div>
+                <p class="mt-6 text-sm text-slate-400 leading-relaxed">
+                    Karya ini menjadi bagian integral dari perjalanan artistik Eros Djarot, mencerminkan nuansa dan dinamika sosial-budaya pada masanya.
+                </p>
+            `;
+            
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100', 'pointer-events-auto');
+            modal.querySelector('div').classList.remove('translate-y-4');
+            modal.querySelector('div').classList.add('translate-y-0');
+        }
+
+        // --- POPULATE TABLE ---
+        const songListBody = document.getElementById('song-list-body');
+        songs.forEach((song, index) => {
+            const row = document.createElement('tr');
+            row.className = "song-row transition-colors duration-200 border-b border-amber-900/10 last:border-0 hover:bg-white/5";
+            row.innerHTML = `
+                <td class="p-4 font-medium text-amber-100 cursor-pointer hover:text-amber-400 transition-colors" onclick="showSongDetails(${index})">
+                    <span class="border-b border-dashed border-amber-500/50 hover:border-amber-400">${song.title}</span>
+                </td>
+                <td class="p-4 text-slate-400 italic">${song.context}</td>
+                <td class="p-4 text-amber-500 font-mono">${song.year}</td>
+            `;
+            songListBody.appendChild(row);
+        });
+
+        // --- EXISTING SCRIPT LOGIC (Overlay, Music, Charts) ---
+        let currentView = 'default';
+        const defaultText = `Menelusuri jejak estetik Eros Djarot: Dari gemuruh "Badai Pasti Berlalu" hingga visi futuristik di panggung Java Jazz Festival 2026.`;
+        const philosophyText = `<span class="text-amber-400 font-semibold">Filosofi Sang Maestro:</span> Eros Djarot bukan sekadar pencipta nada, melainkan arsitek emosi. Karyanya adalah dialektika antara <span class="text-white italic">kepedihan sejarah</span> dan <span class="text-white italic">harapan masa depan</span>. Di balik orkestrasi megah dan sinematografi tajam, ia menyuarakan 'Nurani Zaman'—mengubah kegelisahan sosial menjadi estetika yang abadi dan menyembuhkan.`;
+        const vinylText = `<span class="text-red-400 font-semibold">Narasi Kolektif Bangsa:</span> “Badai Pasti Berlalu” adalah karya monumental yang melampaui fungsi lagu. Dengan struktur melodi jujur dan lirik reflektif, ia menjadi penanda ketahanan batin manusia Indonesia dalam menghadapi krisis zaman. Sejak 1977, lagu ini menyatukan memori personal dan sejarah sosial lintas generasi—menegaskan bahwa harapan adalah warisan yang terus bergerak.`;
+
+        function updateHeroText(newContent, viewType) {
+            const textElement = document.getElementById('hero-text');
+            const maestroBtn = document.getElementById('maestro-btn');
+            const vinylDisc = document.getElementById('vinyl-disc');
+            textElement.style.opacity = '0';
+            setTimeout(() => {
+                textElement.innerHTML = newContent;
+                currentView = viewType;
+                if (viewType !== 'philosophy') {
+                     maestroBtn.classList.remove('bg-amber-500/20', 'border-amber-500', 'text-amber-400', 'shadow-[0_0_15px_rgba(251,191,36,0.3)]');
+                     maestroBtn.classList.add('bg-red-950/30', 'border-red-800', 'text-red-400');
+                     maestroBtn.textContent = "The Maestro Returns";
+                } else {
+                     maestroBtn.classList.remove('bg-red-950/30', 'border-red-800', 'text-red-400');
+                     maestroBtn.classList.add('bg-amber-500/20', 'border-amber-500', 'text-amber-400', 'shadow-[0_0_15px_rgba(251,191,36,0.3)]');
+                     maestroBtn.textContent = "Close Philosophy";
+                }
+                if (viewType === 'vinyl') {
+                    vinylDisc.classList.add('vinyl-active');
+                } else {
+                    vinylDisc.classList.remove('vinyl-active');
+                }
+                textElement.style.opacity = '1';
+            }, 500);
+        }
+
+        // Music Logic
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        let isMusicPlaying = false;
+        function playMusic() {
+            bgMusic.volume = 0.5;
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+                musicBtn.classList.remove('paused');
+            }).catch(e => console.log("Autoplay prevented:", e));
+        }
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicBtn.classList.add('paused');
+            } else {
+                bgMusic.play();
+                musicBtn.classList.remove('paused');
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+        musicBtn.addEventListener('click', toggleMusic);
+
+        // Overlay Logic
+        const startOverlay = document.getElementById('start-overlay');
+        const btnEnterSite = document.getElementById('btn-enter-site');
+        btnEnterSite.addEventListener('click', () => {
+            startOverlay.classList.add('hidden');
+            playMusic();
+            setTimeout(() => { musicBtn.classList.add('visible'); }, 800); 
+        });
+
+        // Interactions
+        function toggleVinylStory() {
+            if (currentView === 'vinyl') { updateHeroText(defaultText, 'default'); } else { updateHeroText(vinylText, 'vinyl'); }
+        }
+        function togglePhilosophy() {
+            if (currentView === 'philosophy') { updateHeroText(defaultText, 'default'); } else { updateHeroText(philosophyText, 'philosophy'); }
+        }
+        function activateExploration() {
+            const content = document.getElementById('exploration-content');
+            content.classList.remove('highlight-active');
+            void content.offsetWidth;
+            content.classList.add('highlight-active');
+        }
+
+        // Chart Helpers & Config
+        function splitLabel(str, maxLen = 16) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= maxLen) { currentLine += ' ' + words[i]; } else { lines.push(currentLine); currentLine = words[i]; }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.scale.grid.color = 'rgba(255, 255, 255, 0.05)';
+        const tooltipConfig = {
+            backgroundColor: 'rgba(0, 0, 0, 0.9)', titleColor: '#fbbf24', bodyColor: '#e5e7eb', borderColor: 'rgba(220, 38, 38, 0.5)', borderWidth: 1, padding: 10, displayColors: false,
+            callbacks: { title: function(tooltipItems) { const item = tooltipItems[0]; let label = item.chart.data.labels[item.dataIndex]; if (Array.isArray(label)) { return label.join(' '); } else { return label; } } }
+        };
+
+        // Charts
+        const ctxPillars = document.getElementById('careerPillarsChart').getContext('2d');
+        new Chart(ctxPillars, { type: 'doughnut', data: { labels: ['Musik & Komposisi', 'Sinema (Sutradara)', 'Politik & Pers'], datasets: [{ data: [45, 30, 25], backgroundColor: ['#fbbf24', '#b91c1c', '#4b5563'], borderColor: '#000000', borderWidth: 2, hoverOffset: 15 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { padding: 10, font: { size: 10, family: "'Playfair Display', serif" } } }, tooltip: tooltipConfig }, cutout: '60%' } });
+
+        const trackLabels = ["Badai Pasti Berlalu", "Merpati Putih", "Cintaku", "Pelangi", "Angin Malam", "Khayalku"];
+        const ctxDigital = document.getElementById('digitalResonanceChart').getContext('2d');
+        new Chart(ctxDigital, { type: 'bar', data: { labels: trackLabels.map(l => splitLabel(l, 15)), datasets: [{ label: 'Stream (Juta)', data: [15.2, 8.5, 7.1, 5.8, 4.2, 3.5], backgroundColor: (ctx) => { const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 300, 0); gradient.addColorStop(0, '#7f1d1d'); gradient.addColorStop(1, '#ef4444'); return gradient; }, borderRadius: 4, barPercentage: 0.5 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: tooltipConfig }, scales: { x: { grid: { display: true, color: 'rgba(255,255,255,0.05)' } }, y: { grid: { display: false }, ticks: { font: { weight: '600', size: 10 }, color: '#fbbf24' } } } } });
+
+        const ctxEnergy = document.getElementById('energyChart').getContext('2d');
+        new Chart(ctxEnergy, { type: 'line', data: { labels: ['Intro (Orchestra)', 'Pelangi', 'Matahari', 'Interlude Jazz', 'Cintaku', 'Merpati Putih', 'Badai (Climax)'], datasets: [{ label: 'Intensitas', data: [40, 60, 75, 50, 65, 55, 100], borderColor: '#fbbf24', backgroundColor: 'rgba(251, 191, 36, 0.1)', fill: true, tension: 0.4, pointBackgroundColor: '#000', pointBorderColor: '#fbbf24', pointRadius: 6, pointHoverRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { display: false }, x: { ticks: { callback: function(val, index) { const label = this.getLabelForValue(val); return label.split(' ')[0]; } } } }, plugins: { legend: { display: false }, tooltip: tooltipConfig } } });
+
+        const ctxDemo = document.getElementById('demoChart').getContext('2d');
+        new Chart(ctxDemo, { type: 'bar', data: { labels: ['Gen Z', 'Millennials', 'Gen X', 'Boomers'], datasets: [{ label: 'Penikmat Musik (Stream)', data: [45, 35, 15, 5], backgroundColor: '#ef4444' }, { label: 'Kolektor Fisik (Vinyl)', data: [10, 25, 40, 25], backgroundColor: '#fbbf24' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true } }, plugins: { legend: { position: 'top', labels: { color: '#9ca3af' } }, tooltip: tooltipConfig } } });
+
+        function switchTab(tabName) {
+            const energyContainer = document.getElementById('chart-energy-container');
+            const demoContainer = document.getElementById('chart-demo-container');
+            const btnEnergy = document.getElementById('btn-energy');
+            const btnDemo = document.getElementById('btn-demo');
+            if (tabName === 'energy') {
+                energyContainer.classList.remove('hidden'); demoContainer.classList.add('hidden');
+                btnEnergy.classList.add('bg-red-900/50', 'text-white', 'border-red-500/50'); btnEnergy.classList.remove('bg-black/50', 'text-slate-400', 'border-slate-700'); btnEnergy.innerHTML = "How: Energy";
+                btnDemo.classList.remove('bg-red-900/50', 'text-white', 'border-red-500/50'); btnDemo.classList.add('bg-black/50', 'text-slate-400', 'border-slate-700');
+            } else {
+                energyContainer.classList.add('hidden'); demoContainer.classList.remove('hidden');
+                btnDemo.classList.add('bg-red-900/50', 'text-white', 'border-red-500/50'); btnDemo.classList.remove('bg-black/50', 'text-slate-400', 'border-slate-700');
+                btnEnergy.classList.remove('bg-red-900/50', 'text-white', 'border-red-500/50'); btnEnergy.classList.add('bg-black/50', 'text-slate-400', 'border-slate-700');
+            }
+        }
+    </script>
+</body>
+</html>
